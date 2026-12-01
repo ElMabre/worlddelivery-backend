@@ -1,13 +1,14 @@
 # World Delivery | Backend
 
-Proyecto Maven con cuatro microservicios Spring Boot 4.1.1. Los módulos compilan para Java 17. El flujo de pedidos combina PostgreSQL y RabbitMQ para procesar entregas, notificaciones y auditoría.
+Proyecto Maven con cinco microservicios Spring Boot 4.1.1. Los módulos compilan para Java 17. El flujo de pedidos combina PostgreSQL, RabbitMQ (mensajería operacional con colas quorum y DLQ) y Apache Kafka (streaming y analítica en tiempo real).
 
 | Microservicio | Puerto | Responsabilidad |
 |---|---:|---|
-| [ms-pedidos](ms-pedidos/README.md) | 8080 | API de pedidos, persistencia JPA y publicación de eventos desde el outbox |
-| [ms-operaciones](ms-operaciones/README.md) | 8081 | Declaración de la topología y consumo de eventos por dominio |
+| [ms-pedidos](ms-pedidos/README.md) | 8080 | API de pedidos, persistencia JPA, outbox RabbitMQ y productor Kafka (`wd.pedidos.eventos`) |
+| [ms-operaciones](ms-operaciones/README.md) | 8081 | Topología y consumidores RabbitMQ + tópicos/consumidores/productor Kafka (`wd.pedidos.eventos`, `wd.pedidos.alertas`, DLT) |
 | [ms-rabbit-admin](ms-rabbit-admin/README.md) | 8082 | API de administración de colas, exchanges y bindings |
 | [ms-usuarios](ms-usuarios/README.md) | 8083 | Usuarios y grupos del User Pool mediante AWS SDK v2 |
+| [ms-kafka-admin](ms-kafka-admin/pom.xml) | 8084 | API de administración Kafka (`AdminClient`: clúster, tópicos, configs, consumer groups/lag y resumen de streaming) |
 
 ## Flujo de un pedido
 

@@ -1,15 +1,15 @@
 # World Delivery | Despliegue
 
-La instalación de referencia usa EC2 para los cuatro procesos Java y el clúster RabbitMQ, RDS PostgreSQL en la VPC y una REST API de API Gateway en el stage `Deploy1_Ev`. Cognito autentica las solicitudes del frontend.
+La instalación de referencia usa EC2 (`t3.large`) para los cinco procesos Java, el clúster RabbitMQ (2 nodos) y el clúster Apache Kafka (3 Zookeeper + 3 Brokers + Kafka UI), RDS PostgreSQL en la VPC y una REST API de API Gateway en el stage `Deploy1_Ev`. Cognito autentica las solicitudes del frontend.
 
 ## Servicios en EC2
 
-`install-services.sh` instala los JAR en `/opt/worlddelivery` y las unidades de `systemd/`. Los archivos de configuración de los procesos residen en `/etc/worlddelivery`. Mantenerlos accesibles solo para root. Los resultados de operaciones se guardan en `/var/lib/worlddelivery/ms-operaciones/data`.
+`install-services.sh` instala los JAR en `/opt/worlddelivery` y las unidades de `systemd/`. Los archivos de configuración de los procesos residen en `/etc/worlddelivery`. Mantenerlos accesibles solo para root. Los resultados de operaciones (RabbitMQ y Kafka) se guardan en `/var/lib/worlddelivery/ms-operaciones/data`.
 
-El broker debe estar disponible antes de arrancar `ms-operaciones`, que declara la topología. Iniciar después `ms-pedidos` y `ms-rabbit-admin`. Para consultar el estado:
+Los brokers (RabbitMQ y Kafka) deben estar disponibles antes de arrancar `ms-operaciones`, que declara la topología y los tópicos. Iniciar después `ms-pedidos`, `ms-rabbit-admin`, `ms-usuarios` y `ms-kafka-admin`. Para consultar el estado:
 
 ```bash
-sudo systemctl status ms-operaciones ms-pedidos ms-rabbit-admin ms-usuarios --no-pager
+sudo systemctl status ms-operaciones ms-pedidos ms-rabbit-admin ms-usuarios ms-kafka-admin --no-pager
 ```
 
 ## PostgreSQL y TLS
