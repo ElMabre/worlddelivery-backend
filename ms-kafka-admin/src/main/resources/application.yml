@@ -1,0 +1,36 @@
+server:
+  port: ${SERVER_PORT:8084}
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  application:
+    name: ms-kafka-admin
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    admin:
+      auto-create: false
+      fail-fast: false
+      properties:
+        request.timeout.ms: 5000
+        default.api.timeout.ms: 8000
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+app:
+  admin:
+    scope: ${KAFKA_ADMIN_SCOPE:resource-server-worlddelivery/admin}
+    default-partitions: 3
+    default-replicas: 3
+    default-min-insync-replicas: 2
+    default-retention-ms: 604800000
+    operaciones-url: ${OPERACIONES_INTERNAL_URL:http://localhost:8081}
+  security:
+    issuer: ${COGNITO_ISSUER_URI}
+    client-id: ${COGNITO_CLIENT_ID}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://54.156.80.92,http://localhost:4200}
