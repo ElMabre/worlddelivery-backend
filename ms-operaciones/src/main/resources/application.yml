@@ -15,7 +15,63 @@ spring:
           enabled: true
           initial-interval: 3000ms
           max-attempts: 3
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    admin:
+      auto-create: ${KAFKA_ADMIN_AUTO_CREATE:true}
+      fail-fast: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      properties:
+        max.poll.records: 25
+    listener:
+      ack-mode: manual_immediate
+      auto-startup: ${KAFKA_AUTO_STARTUP:true}
+      concurrency: ${KAFKA_CONCURRENCY:3}
 app:
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}
+    auto-startup: ${KAFKA_AUTO_STARTUP:true}
+    concurrency: ${KAFKA_CONCURRENCY:3}
+    retry-attempts: 3
+    retry-backoff-ms: 2000
+    topics:
+      pedidos-eventos:
+        name: wd.pedidos.eventos
+        partitions: 3
+        replicas: 3
+        min-insync-replicas: 2
+        retention-ms: 604800000
+        cleanup-policy: delete
+      pedidos-alertas:
+        name: wd.pedidos.alertas
+        partitions: 3
+        replicas: 3
+        min-insync-replicas: 2
+        retention-ms: 2592000000
+        cleanup-policy: compact,delete
+      pedidos-dlt:
+        name: wd.pedidos.eventos.dlt
+        partitions: 3
+        replicas: 3
+        min-insync-replicas: 2
+        retention-ms: 1209600000
+        cleanup-policy: delete
+    groups:
+      analitica: cg-analitica-pedidos
+      alertas-monitor: cg-monitor-alertas
+      alertas-registro: cg-registro-alertas
   processing:
     demo-failure-enabled: ${DEMO_FAILURE_ENABLED:true}
     storage-directory: ${OPERACIONES_STORAGE_DIR:./data/operaciones}

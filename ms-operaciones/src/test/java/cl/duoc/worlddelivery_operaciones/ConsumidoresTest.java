@@ -23,7 +23,8 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest(properties={"spring.rabbitmq.listener.simple.auto-startup=false",
     "spring.rabbitmq.dynamic=false", "app.topology.declare-on-startup=false",
-    "spring.rabbitmq.username=test", "spring.rabbitmq.password=test"})
+    "spring.rabbitmq.username=test", "spring.rabbitmq.password=test",
+    "app.kafka.auto-startup=false", "spring.kafka.admin.auto-create=false"})
 class ConsumidoresTest {
     final RetryPause pause=mock(RetryPause.class);
     @Autowired cl.duoc.worlddelivery_operaciones.config.RetryProperties retry;
