@@ -103,10 +103,32 @@ public class KafkaAdminService {
         ));
         try {
             admin.createTopics(List.of(topic)).all().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            return describeTopic(req.name());
         } catch (Exception ex) {
             throw translate(ex, "No fue posible crear el topico " + req.name());
         }
+        return describeTopicAfterCreate(req.name(), parts, reps, Map.of(
+            TopicConfig.RETENTION_MS_CONFIG, String.valueOf(retention),
+            TopicConfig.CLEANUP_POLICY_CONFIG, cleanup,
+            TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG, String.valueOf(minIsr)
+        ));
+    }
+
+    private TopicSummary describeTopicAfterCreate(String name, int parts, int reps, Map<String, String> expectedConfigs) {
+        for (int attempt = 0; attempt < 6; attempt++) {
+            try {
+                return describeTopic(name);
+            } catch (ResponseStatusException ex) {
+                if (attempt < 5) {
+                    try {
+                        Thread.sleep(250);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+            }
+        }
+        return new TopicSummary(name, parts, reps, expectedConfigs, List.of());
     }
 
     public TopicSummary updateTopicConfig(String name, UpdateTopicConfigRequest req) {
