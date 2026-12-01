@@ -16,10 +16,16 @@ spring:
     username: test
     password: test
     dynamic: false
+  kafka:
+    bootstrap-servers: localhost:9092
+    admin:
+      auto-create: false
 app:
   seed:
     enabled: true
   outbox:
+    enabled: false
+  kafka:
     enabled: false
   cors:
     allowed-origins: https://frontend.example.test
