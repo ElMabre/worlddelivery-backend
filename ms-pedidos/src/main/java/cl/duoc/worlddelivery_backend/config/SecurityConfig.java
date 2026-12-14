@@ -18,7 +18,7 @@ public class SecurityConfig {
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults())).build();
     }
     @Bean CorsConfigurationSource corsConfigurationSource(@Value("${app.cors.allowed-origins:}") List<String> origins) {
-        var allowed=new java.util.ArrayList<>(List.of("https://54.156.80.92","http://localhost:4200"));
+        var allowed=new java.util.ArrayList<>(List.of("https://18.207.9.57","http://localhost:4200"));
         origins.stream().map(String::trim).filter(s -> !s.isBlank() && !allowed.contains(s)).forEach(allowed::add);
         var config=new CorsConfiguration();
         config.setAllowedOrigins(allowed);
