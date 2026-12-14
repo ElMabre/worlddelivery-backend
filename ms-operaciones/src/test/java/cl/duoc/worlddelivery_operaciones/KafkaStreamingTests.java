@@ -135,4 +135,48 @@ class KafkaStreamingTests {
         var evt = evento("CREADO", "Paquete [ERROR-KAFKA]", LocalDate.now().plusDays(2), "PENDIENTE");
         assertThatThrownBy(() -> monitor.evaluarYPublicar(evt)).isInstanceOf(FalloRecuperable.class);
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void monitorAlertasNoConfirmaOffsetSiFallaPublicacionEnKafka() {
+        var parser = new KafkaPayloadParser(json, validator);
+        KafkaTemplate<String, String> template = mock(KafkaTemplate.class);
+        when(template.send(anyString(), anyString(), anyString()))
+            .thenReturn(CompletableFuture.failedFuture(new RuntimeException("Broker no disponible")));
+
+        var alertaProducer = new AlertaKafkaProducer(template, props, json);
+        var monitor = new MonitorAlertasService(alertaProducer, new ProcesamientoProperties(true, temporal.toString()));
+        var listener = new MonitorAlertasListener(parser, monitor);
+
+        var ack = mock(Acknowledgment.class);
+        var evt = evento("CREADO", "Paquete Normal", LocalDate.now().minusDays(1), "PENDIENTE");
+        var record = new ConsumerRecord<>("wd.pedidos.eventos", 0, 12L, "10", json.writeValueAsString(evt));
+
+        assertThatThrownBy(() -> listener.onEvent(record, ack))
+            .isInstanceOf(FalloRecuperable.class)
+            .hasMessageContaining("wd.pedidos.alertas");
+        verify(ack, never()).acknowledge();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void monitorAlertasNoConfirmaOffsetSiVenceTimeoutDeConfirmacion() {
+        var parser = new KafkaPayloadParser(json, validator);
+        KafkaTemplate<String, String> template = mock(KafkaTemplate.class);
+        when(template.send(anyString(), anyString(), anyString()))
+            .thenReturn(new CompletableFuture<>());
+
+        var alertaProducer = new AlertaKafkaProducer(template, props, json, 50L);
+        var monitor = new MonitorAlertasService(alertaProducer, new ProcesamientoProperties(true, temporal.toString()));
+        var listener = new MonitorAlertasListener(parser, monitor);
+
+        var ack = mock(Acknowledgment.class);
+        var evt = evento("ESTADO_ACTUALIZADO", "Paquete Express", LocalDate.now().plusDays(1), "EN TRANSITO");
+        var record = new ConsumerRecord<>("wd.pedidos.eventos", 1, 5L, "10", json.writeValueAsString(evt));
+
+        assertThatThrownBy(() -> listener.onEvent(record, ack))
+            .isInstanceOf(FalloRecuperable.class)
+            .hasMessageContaining("Timeout");
+        verify(ack, never()).acknowledge();
+    }
 }
